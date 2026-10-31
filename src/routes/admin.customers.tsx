@@ -15,7 +15,7 @@ function AdminCustomers() {
   async function del(id: string) {
     if (!confirm("Supprimer ce client ?")) return;
     const { error } = await supabase.from("customers").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["admin"] });
   }
   return (

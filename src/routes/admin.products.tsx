@@ -34,7 +34,7 @@ function AdminProducts() {
   async function del(id: string) {
     if (!confirm("Supprimer ce produit ?")) return;
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Produit supprimé");
     refresh();
   }
@@ -83,7 +83,7 @@ function ProductForm({ initial, categories, onClose, onSaved }: {
     setBusy(true);
     const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "")}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file);
-    if (error) { setBusy(false); return toast.error(error.message); }
+    if (error) { setBusy(false); { toast.error(error.message); return; } }
     const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
     set("image_url", data?.signedUrl ?? null);
     setBusy(false);
@@ -91,7 +91,7 @@ function ProductForm({ initial, categories, onClose, onSaved }: {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!p.name?.trim()) return toast.error("Nom requis");
+    if (!p.name?.trim()) { toast.error("Nom requis"); return; }
     setBusy(true);
     const row = {
       name: p.name.trim(),
@@ -107,7 +107,7 @@ function ProductForm({ initial, categories, onClose, onSaved }: {
     };
     const { error } = p.id ? await supabase.from("products").update(row).eq("id", p.id) : await supabase.from("products").insert(row);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Produit enregistré");
     onSaved();
   }

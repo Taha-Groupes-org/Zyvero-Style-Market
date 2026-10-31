@@ -24,7 +24,7 @@ function AdminContent() {
     const f = new FormData(e.currentTarget);
     const rows = fields.map(([key]) => ({ key, value: String(f.get(key) ?? "") }));
     const { error } = await supabase.from("site_content").upsert(rows);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Contenu publié");
     qc.invalidateQueries({ queryKey: ["site_content"] });
     qc.invalidateQueries({ queryKey: ["admin", "content"] });

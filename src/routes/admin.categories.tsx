@@ -24,21 +24,21 @@ function AdminCategories() {
     const name = String(f.get("name")).trim();
     if (!name) return;
     const { error } = await supabase.from("categories").insert({ name, slug: slugify(name), description: String(f.get("description") || ""), sort_order: cats.length + 1 });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     form.reset();
     toast.success("Catégorie ajoutée");
     refresh();
   }
   async function update(id: string, patch: { name?: string; description?: string }) {
     const { error } = await supabase.from("categories").update(patch).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Enregistré");
     refresh();
   }
   async function del(id: string) {
     if (!confirm("Supprimer cette catégorie ? Les produits resteront sans catégorie.")) return;
     const { error } = await supabase.from("categories").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     refresh();
   }
 
