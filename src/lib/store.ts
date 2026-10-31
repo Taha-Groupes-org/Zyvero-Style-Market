@@ -31,6 +31,6 @@ export const contentQuery = () =>
     queryFn: async () => {
       const { data, error } = await supabase.from("site_content").select("key, value");
       if (error) throw error;
-      return Object.fromEntries(data.map((r) => [r.key, r.value])) as Record<string, string>;
+      return Object.fromEntries(data.map((r) => [r.key, r.value])) as { hero_title?: string; hero_subtitle?: string; announcement?: string; about_text?: string };
     },
   });

@@ -31,7 +31,7 @@ function Shop() {
     <div className="mx-auto max-w-7xl px-6 pt-44 pb-28">
       <h1 className="animate-fade-up text-6xl md:text-7xl">Boutique</h1>
       <div className="mt-10 flex flex-wrap gap-3">
-        <Chip active={!cat} to={undefined} label="Tout" />
+        <Chip active={!cat} label="Tout" />
         {categories.map((c) => (
           <Chip key={c.id} active={cat === c.slug} to={c.slug} label={c.name} />
         ))}

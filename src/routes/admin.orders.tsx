@@ -28,14 +28,14 @@ function AdminOrders() {
 
   async function setStatus(id: string, status: string) {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Statut mis à jour");
     qc.invalidateQueries({ queryKey: ["admin"] });
   }
   async function del(id: string) {
     if (!confirm("Supprimer cette commande ?")) return;
     const { error } = await supabase.from("orders").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["admin"] });
   }
 
