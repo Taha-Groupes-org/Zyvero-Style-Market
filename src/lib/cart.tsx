@@ -16,32 +16,80 @@ type CartCtx = {
   clear: () => void;
   total: number;
   count: number;
+  saved: string[];
+  toggleSaved: (id: string) => void;
+  ready: boolean;
 };
 
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "zyvero-cart";
+const SAVED_KEY = "zyvero-favorites-v1";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
+  const [saved, setSaved] = useState<string[]>([]);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setItems(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed))
+          setItems(
+            parsed
+              .filter(
+                (i) =>
+                  i &&
+                  typeof i.id === "string" &&
+                  typeof i.name === "string" &&
+                  Number.isFinite(i.price) &&
+                  Number.isInteger(i.qty) &&
+                  i.qty > 0 &&
+                  i.qty <= 20,
+              )
+              .slice(0, 30),
+          );
+      }
+    } catch {}
+    try {
+      const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+      if (Array.isArray(raw))
+        setSaved(
+          [...new Set<string>(raw.filter((x) => typeof x === "string" && x.length <= 100))].slice(
+            0,
+            100,
+          ),
+        );
     } catch {}
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(items));
+    if (ready) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(items));
+      } catch {}
+    }
   }, [items, ready]);
+
+  useEffect(() => {
+    if (ready) {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+      } catch {}
+    }
+  }, [saved, ready]);
+  const toggleSaved = (id: string) =>
+    setSaved((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : prev.length < 100 ? [...prev, id] : prev,
+    );
 
   const add: CartCtx["add"] = (item) =>
     setItems((prev) => {
       const found = prev.find((p) => p.id === item.id);
       if (found)
         return prev.map((p) => (p.id === item.id ? { ...p, qty: Math.min(20, p.qty + 1) } : p));
-      return [...prev, { ...item, qty: 1 }];
+      return prev.length < 30 ? [...prev, { ...item, qty: 1 }] : prev;
     });
   const setQty = (id: string, qty: number) =>
     setItems((prev) =>
@@ -54,7 +102,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const count = items.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <Ctx.Provider value={{ items, add, setQty, remove, clear, total, count }}>
+    <Ctx.Provider
+      value={{ items, add, setQty, remove, clear, total, count, saved, toggleSaved, ready }}
+    >
       {children}
     </Ctx.Provider>
   );

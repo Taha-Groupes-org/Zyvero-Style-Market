@@ -26,7 +26,13 @@ function About() {
         <span>/</span>La maison
       </div>
       <section className="z-story z-section">
-        <img src="/images/bracelet.jpg" alt="Bracelet Zyvéro" width={800} height={1000} />
+        <img
+          src="/images/bracelet-640.webp"
+          alt="Bracelet Zyvéro"
+          decoding="async"
+          width={640}
+          height={1000}
+        />
         <div className="z-entry">
           <p className="z-kicker">La maison Zyvéro</p>
           <h1>Le style se joue dans les détails.</h1>

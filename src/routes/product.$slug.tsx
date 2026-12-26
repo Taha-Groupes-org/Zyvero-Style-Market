@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, ImageOff, ShoppingBag, Truck, Wallet } from "lucide-react";
-import { productsQuery } from "@/lib/store";
+import { ArrowLeft, ArrowRight, ImageOff, ShoppingBag, Truck, Wallet, Heart } from "lucide-react";
+import { productQuery, relatedQuery } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
 import { formatMAD, useCart } from "@/lib/cart";
 
@@ -22,10 +22,10 @@ export const Route = createFileRoute("/product/$slug")({
 
 function ProductPage() {
   const { slug } = Route.useParams();
-  const query = useQuery(productsQuery());
-  const products = query.data ?? [];
-  const { add, items } = useCart();
-  const p = products.find((x) => x.slug === slug);
+  const query = useQuery(productQuery(slug));
+  const p = query.data;
+  const related = useQuery(relatedQuery(p?.category_id, p?.id)).data ?? [];
+  const { add, items, saved, toggleSaved } = useCart();
   if (query.isLoading)
     return (
       <div className="z-container z-state" role="status">
@@ -51,10 +51,9 @@ function ProductPage() {
       </div>
     );
   const discount = Number(p.compare_at_price) > Number(p.price);
-  const limit = (items.find((i) => i.id === p.id)?.qty ?? 0) >= Math.min(p.stock, 20);
-  const related = products
-    .filter((x) => x.id !== p.id && x.categories?.slug === p.categories?.slug)
-    .slice(0, 4);
+  const qty = items.find((i) => i.id === p.id)?.qty ?? 0;
+  const limit = qty >= Math.min(p.stock, 20) || (qty === 0 && items.length >= 30);
+
   return (
     <div className="z-container z-page">
       <div className="z-breadcrumb">
@@ -67,7 +66,14 @@ function ProductPage() {
       <section className="z-product-detail">
         <div className="z-detail-image">
           {p.image_url ? (
-            <img src={p.image_url} alt={p.name} width={800} height={1000} />
+            <img
+              src={p.image_url}
+              alt={p.name}
+              width={800}
+              height={1000}
+              fetchPriority="high"
+              decoding="async"
+            />
           ) : (
             <div className="z-no-image">
               <ImageOff size={40} /> Image indisponible
@@ -100,6 +106,15 @@ function ProductPage() {
             <ShoppingBag size={20} />{" "}
             {p.stock <= 0 ? "Épuisé" : limit ? "Quantité maximale" : "Ajouter au panier"}
             <ArrowRight size={19} />
+          </button>
+          <button
+            className="z-button z-button-outline"
+            type="button"
+            aria-pressed={saved.includes(p.id)}
+            onClick={() => toggleSaved(p.id)}
+          >
+            <Heart size={18} fill={saved.includes(p.id) ? "currentColor" : "none"} />
+            {saved.includes(p.id) ? "Retirer des favoris" : "Ajouter aux favoris"}
           </button>
           <Link to="/cart" className="z-button z-button-outline">
             Voir mon panier
