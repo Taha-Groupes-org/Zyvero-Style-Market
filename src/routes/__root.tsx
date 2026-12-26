@@ -84,7 +84,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Zyvéro — Lunettes, bracelets & accessoires" },
-      { name: "description", content: "Maison Zyvéro : lunettes, bracelets et accessoires de style." },
+      {
+        name: "description",
+        content: "Maison Zyvéro : lunettes, bracelets et accessoires de style.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -142,13 +145,13 @@ function RootComponent() {
         ) : (
           <>
             <Header />
-            <main className="min-h-screen">
+            <main id="main-content" className="min-h-screen">
               <Outlet />
             </main>
             <Footer />
           </>
         )}
-        <Toaster theme="dark" position="bottom-right" />
+        <Toaster theme="light" position="bottom-right" />
       </CartProvider>
     </QueryClientProvider>
   );

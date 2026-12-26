@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type CartItem = { id: string; name: string; price: number; image_url: string | null; qty: number };
+export type CartItem = {
+  id: string;
+  name: string;
+  price: number;
+  image_url: string | null;
+  qty: number;
+};
 
 type CartCtx = {
   items: CartItem[];
@@ -33,18 +39,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add: CartCtx["add"] = (item) =>
     setItems((prev) => {
       const found = prev.find((p) => p.id === item.id);
-      if (found) return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p));
+      if (found)
+        return prev.map((p) => (p.id === item.id ? { ...p, qty: Math.min(20, p.qty + 1) } : p));
       return [...prev, { ...item, qty: 1 }];
     });
   const setQty = (id: string, qty: number) =>
-    setItems((prev) => prev.map((p) => (p.id === id ? { ...p, qty: Math.max(1, Math.min(20, qty)) } : p)));
+    setItems((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, qty: Math.max(1, Math.min(20, qty)) } : p)),
+    );
   const remove = (id: string) => setItems((prev) => prev.filter((p) => p.id !== id));
   const clear = () => setItems([]);
 
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
 
-  return <Ctx.Provider value={{ items, add, setQty, remove, clear, total, count }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ items, add, setQty, remove, clear, total, count }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 export function useCart() {
@@ -53,4 +66,5 @@ export function useCart() {
   return c;
 }
 
-export const formatMAD = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} MAD`;
+export const formatMAD = (n: number) =>
+  `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} MAD`;

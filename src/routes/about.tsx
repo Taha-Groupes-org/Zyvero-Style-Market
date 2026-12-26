@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { contentQuery } from "@/lib/store";
-import { useReveal } from "@/hooks/use-reveal";
+import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -19,17 +19,27 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   const { data: content } = useQuery(contentQuery());
-  useReveal([content]);
   return (
-    <div className="mx-auto max-w-5xl px-6 pt-44 pb-28">
-      <h1 className="animate-fade-up text-6xl md:text-8xl">La <em className="text-gold">Maison</em></h1>
-      <div className="mt-16 grid items-center gap-12 md:grid-cols-2">
-        <img src="/images/bracelet.jpg" alt="Atelier Zyvéro" loading="lazy" width={800} height={1000} className="reveal aspect-[4/5] w-full object-cover" />
-        <div className="reveal space-y-6 text-lg leading-relaxed text-foreground/80">
-          <p>{content?.about_text}</p>
-          <p>Chaque monture, chaque maille est choisie pour sa présence : des pièces qui ne suivent pas la tendance, elles la posent.</p>
-        </div>
+    <div className="z-container z-page">
+      <div className="z-breadcrumb">
+        <Link to="/">Accueil</Link>
+        <span>/</span>La maison
       </div>
+      <section className="z-story z-section">
+        <img src="/images/bracelet.jpg" alt="Bracelet Zyvéro" width={800} height={1000} />
+        <div className="z-entry">
+          <p className="z-kicker">La maison Zyvéro</p>
+          <h1>Le style se joue dans les détails.</h1>
+          <p>{content?.about_text}</p>
+          <p>
+            Chaque monture, chaque maille est choisie pour sa présence : des pièces qui ne suivent
+            pas la tendance, elles la posent.
+          </p>
+          <Link to="/shop" className="z-button">
+            Découvrir la boutique <ArrowRight size={18} />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

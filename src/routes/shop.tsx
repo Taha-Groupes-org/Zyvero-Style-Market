@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { categoriesQuery, productsQuery } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
-import { useReveal } from "@/hooks/use-reveal";
+import { useState } from "react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 
 export const Route = createFileRoute("/shop")({
   validateSearch: z.object({ cat: z.string().optional() }),
@@ -22,45 +23,132 @@ export const Route = createFileRoute("/shop")({
 
 function Shop() {
   const { cat } = Route.useSearch();
-  const { data: products = [], isLoading } = useQuery(productsQuery());
+  const query = useQuery(productsQuery());
   const { data: categories = [] } = useQuery(categoriesQuery());
-  const list = cat ? products.filter((p) => p.categories?.slug === cat) : products;
-  useReveal([list.length, cat]);
-
+  const [term, setTerm] = useState("");
+  const [sort, setSort] = useState("latest");
+  const [inStock, setInStock] = useState(false);
+  const search = term.trim().toLocaleLowerCase("fr");
+  const list = (query.data ?? []).filter(
+    (p) =>
+      (!cat || p.categories?.slug === cat) &&
+      (!inStock || p.stock > 0) &&
+      (!search ||
+        [p.name, p.description, p.categories?.name].some((v) =>
+          v?.toLocaleLowerCase("fr").includes(search),
+        )),
+  );
+  if (sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name, "fr"));
   return (
-    <div className="mx-auto max-w-7xl px-6 pt-44 pb-28">
-      <h1 className="animate-fade-up text-6xl md:text-7xl">Boutique</h1>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Chip active={!cat} label="Tout" />
-        {categories.map((c) => (
-          <Chip key={c.id} active={cat === c.slug} to={c.slug} label={c.name} />
-        ))}
+    <div className="z-container z-page">
+      <div className="z-breadcrumb">
+        <Link to="/">Accueil</Link>
+        <span>/</span>Boutique
       </div>
-      {isLoading ? (
-        <p className="mt-16 text-muted-foreground">Chargement…</p>
-      ) : list.length === 0 ? (
-        <p className="mt-16 text-muted-foreground">Aucun produit pour le moment.</p>
-      ) : (
-        <div key={cat ?? "all"} className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((p, i) => (
-            <ProductCard key={p.id} p={p} delay={(i % 3) * 100} />
+      <div className="z-page-heading z-entry">
+        <p className="z-kicker">La collection</p>
+        <h1>Boutique.</h1>
+        <p>Explorez nos lunettes, bracelets et accessoires.</p>
+      </div>
+      <div className="z-shop-tools">
+        <div className="z-search-field">
+          <Search size={20} />
+          <input
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="Rechercher un produit…"
+            aria-label="Rechercher un produit"
+          />
+          {term && (
+            <button
+              className="z-icon-button"
+              aria-label="Effacer la recherche"
+              onClick={() => setTerm("")}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+        <div className="z-sort">
+          <SlidersHorizontal size={18} />
+          <select
+            aria-label="Trier les produits"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+          >
+            <option value="latest">Nouveautés</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="name">Nom A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div className="z-filter-row">
+        <div className="z-chips">
+          <Link to="/shop" search={{}} className={`z-chip ${!cat ? "z-chip-active" : ""}`}>
+            Tout
+          </Link>
+          {categories.map((c) => (
+            <Link
+              key={c.id}
+              to="/shop"
+              search={{ cat: c.slug }}
+              className={`z-chip ${cat === c.slug ? "z-chip-active" : ""}`}
+            >
+              {c.name}
+            </Link>
           ))}
+        </div>
+        <label className="z-stock-filter">
+          <input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />{" "}
+          En stock uniquement
+        </label>
+      </div>
+      {!query.isLoading && !query.isError && (
+        <p className="z-result-count" role="status">
+          {list.length} produit{list.length !== 1 ? "s" : ""}
+        </p>
+      )}
+      {query.isLoading ? (
+        <div className="z-product-grid" aria-label="Chargement des produits">
+          {[0, 1, 2, 3].map((i) => (
+            <div className="z-skeleton" key={i} />
+          ))}
+        </div>
+      ) : query.isError ? (
+        <div className="z-state">
+          <p>Impossible de charger les produits.</p>
+          <button className="z-button" onClick={() => query.refetch()}>
+            Réessayer
+          </button>
+        </div>
+      ) : list.length ? (
+        <div className="z-product-grid">
+          {list.map((p, i) => (
+            <ProductCard key={p.id} p={p} delay={(i % 4) * 60} />
+          ))}
+        </div>
+      ) : (
+        <div className="z-state">
+          <Search size={34} />
+          <h2>Aucun résultat</h2>
+          <p>Essayez une autre recherche ou modifiez les filtres.</p>
+          <Link
+            to="/shop"
+            search={{}}
+            className="z-button z-button-outline"
+            onClick={() => {
+              setTerm("");
+              setInStock(false);
+              setSort("latest");
+            }}
+          >
+            Réinitialiser les filtres
+          </Link>
         </div>
       )}
     </div>
-  );
-}
-
-function Chip({ active, to, label }: { active: boolean; to?: string; label: string }) {
-  return (
-    <Link
-      to="/shop"
-      search={to ? { cat: to } : {}}
-      className={`border px-6 py-2 text-xs tracking-[0.25em] uppercase transition-all duration-300 ${
-        active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary hover:text-primary"
-      }`}
-    >
-      {label}
-    </Link>
   );
 }

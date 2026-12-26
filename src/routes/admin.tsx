@@ -1,6 +1,15 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, Package, Tags, ShoppingCart, Users, FileText, LogOut, Store } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  Tags,
+  ShoppingCart,
+  Users,
+  FileText,
+  LogOut,
+  Store,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin")({
@@ -48,35 +57,59 @@ function AdminLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="z-admin flex min-h-screen bg-background">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar p-6 md:flex">
         <p className="font-display text-2xl tracking-[0.25em] text-gold">ZYVÉRO</p>
-        <p className="mt-1 text-[10px] tracking-[0.3em] text-muted-foreground uppercase">Super Admin</p>
+        <p className="mt-1 text-[10px] tracking-[0.3em] text-muted-foreground uppercase">
+          Super Admin
+        </p>
         <nav className="mt-10 flex flex-1 flex-col gap-1">
           {nav.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               activeOptions={{ exact: "exact" in n }}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
+              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
               activeProps={{ className: "bg-sidebar-accent text-sidebar-primary" }}
             >
               <n.icon className="h-4 w-4" /> {n.label}
             </Link>
           ))}
         </nav>
-        <Link to="/" className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-primary"><Store className="h-4 w-4" /> Voir le site</Link>
+        <Link
+          to="/"
+          className="flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-primary"
+        >
+          <Store className="h-4 w-4" /> Voir le site
+        </Link>
         <p className="mt-4 truncate text-xs text-muted-foreground">{adminEmail}</p>
-        <button onClick={signOut} className="mt-2 flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-destructive"><LogOut className="h-4 w-4" /> Déconnexion</button>
+        <button
+          onClick={signOut}
+          className="mt-2 flex items-center gap-3 px-3 py-2 text-sm text-muted-foreground hover:text-destructive"
+        >
+          <LogOut className="h-4 w-4" /> Déconnexion
+        </button>
       </aside>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <div className="flex gap-2 overflow-x-auto border-b border-border p-3 md:hidden">
           {nav.map((n) => (
-            <Link key={n.to} to={n.to} className="shrink-0 px-3 py-1.5 text-xs" activeProps={{ className: "text-primary" }}>{n.label}</Link>
+            <Link
+              key={n.to}
+              to={n.to}
+              className="shrink-0 rounded-md px-3 py-2 text-xs"
+              activeOptions={{ exact: "exact" in n }}
+              activeProps={{ className: "bg-sidebar-accent text-primary" }}
+            >
+              {n.label}
+            </Link>
           ))}
-          <button onClick={signOut} className="shrink-0 px-3 text-xs text-destructive">Sortir</button>
+          <button onClick={signOut} className="shrink-0 px-3 text-xs text-destructive">
+            Sortir
+          </button>
         </div>
-        <div className="p-6 md:p-10"><Outlet /></div>
+        <div className="p-6 md:p-10">
+          <Outlet />
+        </div>
       </div>
     </div>
   );
