@@ -20,7 +20,8 @@ export const Route = createFileRoute("/admin-login")({
   component: AdminLogin,
 });
 
-const field = "w-full border border-input bg-transparent px-4 py-3 text-sm outline-none focus:border-primary";
+const field =
+  "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-sm outline-none focus:border-primary";
 
 function AdminLogin() {
   const navigate = useNavigate();
@@ -63,17 +64,46 @@ function AdminLogin() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-6">
-      <form onSubmit={onSubmit} className="w-full max-w-sm animate-fade-up space-y-5 border border-border bg-card p-10">
+      <form
+        onSubmit={onSubmit}
+        className="w-full max-w-sm animate-fade-up space-y-5 rounded-2xl border border-border bg-card p-8 shadow-sm"
+      >
         <Lock className="h-6 w-6 text-primary" />
         <p className="font-display text-3xl tracking-[0.2em] text-gold">ZYVÉRO</p>
-        <h1 className="text-xl">{mode === "login" ? "Connexion administrateur" : "Créer le compte propriétaire"}</h1>
-        <input name="email" type="email" required autoComplete="email" placeholder="Email" className={field} />
-        <input name="password" type="password" required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="Mot de passe (8+ caractères)" className={field} />
-        <button disabled={busy} className="w-full bg-gold py-3 text-sm font-semibold tracking-[0.25em] text-primary-foreground uppercase disabled:opacity-50">
+        <h1 className="text-xl">
+          {mode === "login" ? "Connexion administrateur" : "Créer le compte propriétaire"}
+        </h1>
+        <input
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Email"
+          className={field}
+        />
+        <input
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          placeholder="Mot de passe (8+ caractères)"
+          className={field}
+        />
+        <button
+          disabled={busy}
+          className="w-full rounded-lg bg-gold py-3 text-sm font-semibold tracking-[0.25em] text-primary-foreground uppercase disabled:opacity-50"
+        >
           {busy ? "…" : mode === "login" ? "Se connecter" : "Créer"}
         </button>
-        <button type="button" onClick={() => setMode(mode === "login" ? "setup" : "login")} className="w-full text-xs text-muted-foreground hover:text-primary">
-          {mode === "login" ? "Première fois ? Créer le compte propriétaire" : "J'ai déjà un compte"}
+        <button
+          type="button"
+          onClick={() => setMode(mode === "login" ? "setup" : "login")}
+          className="w-full text-xs text-muted-foreground hover:text-primary"
+        >
+          {mode === "login"
+            ? "Première fois ? Créer le compte propriétaire"
+            : "J'ai déjà un compte"}
         </button>
       </form>
     </div>
