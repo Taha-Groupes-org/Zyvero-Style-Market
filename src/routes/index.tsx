@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ArrowUpRight, Truck, Wallet, ShoppingBag } from "lucide-react";
-import { categoriesQuery, contentQuery, productsQuery } from "@/lib/store";
+import { categoriesQuery, contentQuery, featuredQuery } from "@/lib/store";
 import { ProductCard } from "@/components/site/ProductCard";
 
 export const Route = createFileRoute("/")({
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/")({
 });
 
 const categoryImages: Record<string, string> = {
-  lunettes: "/images/cateye.jpg",
-  bracelets: "/images/bracelet.jpg",
-  accessoires: "/images/ring.jpg",
+  lunettes: "/images/cateye-640.webp",
+  bracelets: "/images/bracelet-640.webp",
+  accessoires: "/images/ring-640.webp",
 };
 const defaultCategories = [
   { id: "lunettes", slug: "lunettes", name: "Lunettes" },
@@ -37,12 +37,11 @@ const defaultCategories = [
 ];
 
 function Home() {
-  const query = useQuery(productsQuery());
-  const products = query.data ?? [];
+  const query = useQuery(featuredQuery());
+  const picks = query.data ?? [];
   const { data: categories } = useQuery(categoriesQuery());
   const { data: content } = useQuery(contentQuery());
-  const featured = products.filter((p) => p.is_featured);
-  const picks = (featured.length ? featured : products).slice(0, 4);
+
   return (
     <>
       <section className="z-container z-hero">
@@ -66,7 +65,10 @@ function Home() {
         </div>
         <div className="z-hero-visual">
           <img
-            src="/images/hero.jpg"
+            src="/images/hero-1280.webp"
+            srcSet="/images/hero-640.webp 640w, /images/hero-1280.webp 1280w"
+            sizes="(max-width: 760px) 100vw, 52vw"
+            decoding="async"
             alt="Portrait de mode avec lunettes Zyvéro"
             width={1600}
             height={1008}
@@ -105,20 +107,15 @@ function Home() {
           </Link>
         </div>
         <div className="z-category-grid">
-          {(categories?.length ? categories : defaultCategories).map((c, i) => (
-            <Link
-              key={c.id}
-              to="/shop"
-              search={{ cat: c.slug }}
-              className="z-category-card z-entry"
-              style={{ animationDelay: `${Math.min(i * 80, 240)}ms` }}
-            >
+          {(categories?.length ? categories : defaultCategories).map((c) => (
+            <Link key={c.id} to="/shop" search={{ cat: c.slug }} className="z-category-card">
               <img
-                src={categoryImages[c.slug] || "/images/aviator.jpg"}
+                src={categoryImages[c.slug] || "/images/aviator-640.webp"}
                 alt=""
                 width={600}
                 height={650}
                 loading="lazy"
+                decoding="async"
               />
               <div className="z-category-caption">
                 <h3>{c.name}</h3>
@@ -172,9 +169,10 @@ function Home() {
       </section>
       <section className="z-container z-story z-section">
         <img
-          src="/images/bracelet.jpg"
+          src="/images/bracelet-640.webp"
           alt="Détail d’un bracelet"
           loading="lazy"
+          decoding="async"
           width={800}
           height={1000}
         />

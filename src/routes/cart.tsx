@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { items, setQty, remove, total, clear } = useCart();
   const submit = useServerFn(placeOrder);
+  const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
 
@@ -54,8 +56,9 @@ function CartPage() {
       });
       setDone(res.orderNumber);
       clear();
+      void qc.invalidateQueries({ queryKey: ["products"] });
     } catch {
-      toast.error("Vérifiez vos informations et réessayez.");
+      toast.error("Vérifiez vos informations et les quantités disponibles, puis réessayez.");
     } finally {
       setBusy(false);
     }
@@ -103,7 +106,7 @@ function CartPage() {
               <article className="z-cart-item" key={i.id}>
                 <div className="z-cart-image">
                   {i.image_url ? (
-                    <img src={i.image_url} alt={i.name} />
+                    <img src={i.image_url} alt={i.name} loading="lazy" decoding="async" />
                   ) : (
                     <div className="z-no-image">
                       <ImageOff size={24} />
