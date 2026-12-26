@@ -1340,3 +1340,140 @@ button:disabled {
     color 0.2s,
     border-color 0.2s;
 }
+
+/* Performance storefront: no looping animation or backdrop rasterization. */
+.z-header {
+  background: var(--background);
+  backdrop-filter: none;
+}
+.z-hero-visual img {
+  animation: none;
+}
+.z-hero-content {
+  animation: none;
+}
+.z-skeleton {
+  animation: none;
+}
+.z-featured,
+.z-story {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+.z-product-card {
+  position: relative;
+}
+.z-favorite {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #dfdbd0;
+  background: #fffdfa;
+  color: #43543b;
+  border-radius: 50%;
+  z-index: 2;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.z-favorite:hover,
+.z-favorite[aria-pressed="true"] {
+  background: #43543b;
+  color: #fffdfa;
+}
+.z-favorite-nav {
+  position: relative;
+}
+.z-favorite-count {
+  position: absolute;
+  top: -3px;
+  right: -2px;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  min-width: 17px;
+  height: 17px;
+  padding: 1px 3px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.z-chip-fav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.z-filter-options {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.z-price-filter {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+.z-price-filter select {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--input);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 13px;
+}
+.z-catalogue-results {
+  scroll-margin-top: 126px;
+}
+.z-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 35px 0 0;
+}
+.z-pagination span {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .z-nav-actions {
+    gap: 3px;
+  }
+  .z-favorite {
+    width: 36px;
+    height: 36px;
+    top: 7px;
+    right: 7px;
+  }
+  .z-filter-options {
+    gap: 12px;
+  }
+  .z-pagination {
+    gap: 8px;
+  }
+  .z-pagination .z-button {
+    min-height: 42px;
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+  .z-catalogue-results {
+    scroll-margin-top: 103px;
+  }
+}
+@media (max-width: 365px) {
+  .z-nav-actions > a[aria-label="Rechercher"] {
+    display: none;
+  }
+  .z-logo {
+    font-size: 28px;
+  }
+}
