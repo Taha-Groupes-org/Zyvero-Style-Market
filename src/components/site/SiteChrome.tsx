@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ShoppingBag, Menu, X, Search, ArrowUpRight } from "lucide-react";
+import { ShoppingBag, Menu, X, Search, ArrowUpRight, Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { contentQuery } from "@/lib/store";
@@ -12,7 +12,7 @@ const links = [
 ] as const;
 
 export function Header() {
-  const { count } = useCart();
+  const { count, saved } = useCart();
   const { data: content } = useQuery(contentQuery());
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -55,6 +55,16 @@ export function Header() {
             onClick={() => setOpen(false)}
           >
             <Search size={21} />
+          </Link>
+          <Link
+            to="/shop"
+            search={{ fav: true }}
+            className="z-icon-button z-favorite-nav"
+            aria-label={`Favoris, ${saved.length} articles`}
+            onClick={() => setOpen(false)}
+          >
+            <Heart size={21} />
+            {saved.length > 0 && <span className="z-favorite-count">{saved.length}</span>}
           </Link>
           <Link
             to="/cart"

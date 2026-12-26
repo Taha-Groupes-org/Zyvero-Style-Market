@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Plus, ImageOff, ShoppingBag } from "lucide-react";
+import { Plus, ImageOff, ShoppingBag, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { formatMAD, useCart } from "@/lib/cart";
 
@@ -14,16 +14,14 @@ type P = {
   categories?: { name: string } | null;
 };
 export function ProductCard({ p, delay = 0 }: { p: P; delay?: number }) {
-  const { add, items } = useCart();
+  const { add, items, saved, toggleSaved } = useCart();
   const qty = items.find((i) => i.id === p.id)?.qty ?? 0;
   const soldOut = p.stock <= 0;
-  const atLimit = qty >= Math.min(p.stock, 20);
+  const atLimit = qty >= Math.min(p.stock, 20) || (qty === 0 && items.length >= 30);
+  const favorite = saved.includes(p.id);
   const discount = Number(p.compare_at_price) > Number(p.price);
   return (
-    <article
-      className="z-product-card z-entry"
-      style={{ animationDelay: `${Math.min(delay, 240)}ms` }}
-    >
+    <article className="z-product-card" data-delay={delay || undefined}>
       <Link
         to="/product/$slug"
         params={{ slug: p.slug }}
@@ -31,7 +29,14 @@ export function ProductCard({ p, delay = 0 }: { p: P; delay?: number }) {
         aria-label={p.name}
       >
         {p.image_url ? (
-          <img src={p.image_url} loading="lazy" width={600} height={720} alt={p.name} />
+          <img
+            src={p.image_url}
+            loading="lazy"
+            decoding="async"
+            width={600}
+            height={720}
+            alt={p.name}
+          />
         ) : (
           <div className="z-no-image">
             <ImageOff size={30} />
@@ -44,6 +49,15 @@ export function ProductCard({ p, delay = 0 }: { p: P; delay?: number }) {
           <span className="z-product-badge z-offer">Offre</span>
         ) : null}
       </Link>
+      <button
+        className="z-favorite"
+        type="button"
+        aria-label={favorite ? `Retirer ${p.name} des favoris` : `Ajouter ${p.name} aux favoris`}
+        aria-pressed={favorite}
+        onClick={() => toggleSaved(p.id)}
+      >
+        <Heart size={19} fill={favorite ? "currentColor" : "none"} />
+      </button>
       <div className="z-product-info">
         <span className="z-product-category">{p.categories?.name}</span>
         <Link to="/product/$slug" params={{ slug: p.slug }}>
